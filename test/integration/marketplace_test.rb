@@ -18,6 +18,12 @@ class MarketplaceTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "auth0 session rejects invalid tokens rather than returning a routing error" do
+    post "/api/auth/auth0_session", headers: { "Authorization" => "Bearer invalid" }, as: :json
+    assert_response :unauthorized
+    assert_equal "Invalid Auth0 access token", response.parsed_body["error"]
+  end
+
   test "drafts and mutations are restricted to the organizer" do
     @event.update!(status: "draft")
     get "/api/events/#{@event.id}", headers: headers_for(@attendee), as: :json
