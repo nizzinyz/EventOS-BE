@@ -59,6 +59,19 @@ class Venue < ApplicationRecord
   validates :capacity, numericality: { only_integer: true, greater_than: 0 }
   validates :price_from, numericality: { greater_than_or_equal_to: 0 }
   validates :currency, inclusion: { in: [ "ZAR" ] }
+  validates :viewing_phone, :viewing_whatsapp, format: { with: /\A\+?[0-9 ()-]{7,20}\z/ }, allow_blank: true
+  validates :viewing_email, format: { with: URI::MailTo::EMAIL_REGEXP }, length: { maximum: 254 }, allow_blank: true
+  validates :viewing_note, length: { maximum: 240 }
+  validate :viewing_contact_numbers_have_digits
+
+  def viewing_contact_numbers_have_digits
+    [ :viewing_phone, :viewing_whatsapp ].each do |field|
+      value = public_send(field)
+      next if value.blank? || value.gsub(/\D/, "").length.between?(7, 15)
+
+      errors.add(field, "must contain 7 to 15 digits")
+    end
+  end
 
   def api_attributes
     attributes.except("owner_id").transform_keys { |key| key.camelize(:lower) }.merge(

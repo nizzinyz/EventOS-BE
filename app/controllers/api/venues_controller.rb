@@ -36,7 +36,7 @@ module Api
 
     def venue_params
       params.require(:venue).permit(:name, :description, :city, :province, :address,
-        :ticketing_enabled, :booking_enabled, :opening_time, :closing_time, :slot_minutes, :setup_buffer_minutes, :cleanup_buffer_minutes, :capacity, :latitude, :longitude, :price_from, :image_url, :available, amenities: [], categories: [], opening_days: [], blocked_dates: [], blocked_periods: [:startAt, :endAt])
+        :ticketing_enabled, :booking_enabled, :opening_time, :closing_time, :slot_minutes, :setup_buffer_minutes, :cleanup_buffer_minutes, :capacity, :latitude, :longitude, :price_from, :image_url, :available, :viewing_phone, :viewing_whatsapp, :viewing_email, :viewing_note, amenities: [], categories: [], opening_days: [], blocked_dates: [], blocked_periods: [:startAt, :endAt])
     end
   end
 end

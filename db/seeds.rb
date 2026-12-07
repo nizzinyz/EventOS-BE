@@ -14,7 +14,10 @@ def demo_user(email, first_name, last_name, city)
 end
 
 def demo_venue(owner, attributes)
-  Venue.find_or_initialize_by(name: attributes[:name], city: attributes[:city]).tap do |venue|
+  venue = Venue.find_by(name: attributes[:name], city: attributes[:city], owner: owner) ||
+    Venue.find_by(name: "Mock: #{attributes[:name]}", city: attributes[:city], owner: owner) ||
+    Venue.new
+  venue.tap do |venue|
     venue.assign_attributes(attributes.merge(owner: owner))
     venue.save!
   end
@@ -72,8 +75,8 @@ zwartkop_lapa = demo_venue(venue_owner,
   latitude: -25.836733, longitude: 28.124280, verification_status: "verified")
 
 glass_venue = demo_venue(venue_owner,
-  name: "Mock: The Glass Venue", city: "Centurion", province: "Gauteng", address: "151A Baard Rd, Raslouw",
-  description: "Mock owner-onboarding listing based on the public Glass Venue location. Capacity, pricing and packages are sample data pending owner confirmation.",
+  name: "The Glass Venue", city: "Centurion", province: "Gauteng", address: "151A Baard Rd, Raslouw",
+  description: "Sample listing based on the public Glass Venue location. Capacity, pricing and packages are sample data pending owner confirmation.",
   capacity: 180, price_from: 15_000, image_url: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3",
   categories: ["Weddings", "Corporate", "Celebrations"], amenities: ["Glass hall", "Parking", "Exclusive use"],
   booking_enabled: true, ticketing_enabled: true, opening_time: "08:00", closing_time: "23:00", slot_minutes: 240,
@@ -81,32 +84,32 @@ glass_venue = demo_venue(venue_owner,
   latitude: -25.84574, longitude: 28.12161, verification_status: "verified")
 
 at_the_river = demo_venue(venue_owner,
-  name: "Mock: At The River", city: "Centurion", province: "Gauteng", address: "R55 & 799 Wierda Rd, Zwartkop 356-Jr",
-  description: "Mock owner-onboarding listing based on At The River's public Centurion venue information. Sample pricing is for product testing only.",
+  name: "At The River", city: "Centurion", province: "Gauteng", address: "R55 & 799 Wierda Rd, Zwartkop 356-Jr",
+  description: "Sample listing based on At The River's public venue information. Pricing and availability are illustrative and need owner confirmation.",
   capacity: 1_200, price_from: 25_000, image_url: "https://images.unsplash.com/photo-1507504031003-b417219a0fde",
   categories: ["Weddings", "Festivals", "Conferences"], amenities: ["Gardens", "Wi-Fi", "Secure parking", "In-house catering"],
   booking_enabled: true, ticketing_enabled: true, opening_time: "08:00", closing_time: "23:00", slot_minutes: 240,
   setup_buffer_minutes: 120, cleanup_buffer_minutes: 120, blocked_dates: [], blocked_periods: [], verification_status: "verified")
 
 tayfin_royale = demo_venue(venue_owner,
-  name: "Mock: Tayfin Royale", city: "Centurion", province: "Gauteng", address: "Cnr Willem Botha St & Wierda Rd, Eldoraigne",
-  description: "Mock owner-onboarding listing representing Tayfin Royale's published conference and wedding facilities. Sample pricing is for product testing only.",
+  name: "Tayfin Royale", city: "Centurion", province: "Gauteng", address: "Cnr Willem Botha St & Wierda Rd, Eldoraigne",
+  description: "Sample listing based on Tayfin Royale's published conference and wedding facilities. Pricing and availability need owner confirmation.",
   capacity: 500, price_from: 8_500, image_url: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3",
   categories: ["Conferences", "Weddings", "Corporate"], amenities: ["Air conditioning", "Projectors", "Secure parking", "Wi-Fi", "Catering"],
   booking_enabled: true, ticketing_enabled: true, opening_time: "07:00", closing_time: "23:00", slot_minutes: 180,
   setup_buffer_minutes: 90, cleanup_buffer_minutes: 90, blocked_dates: [], blocked_periods: [], verification_status: "verified")
 
 whispering_tree_tops = demo_venue(venue_owner,
-  name: "Mock: Whispering Tree Tops", city: "Centurion", province: "Gauteng", address: "222 End Street, Clubview, Lyttelton AH",
-  description: "Mock owner-onboarding listing based on the public Whispering Tree Tops location. Capacity and pricing are sample data pending owner confirmation.",
+  name: "Whispering Tree Tops", city: "Centurion", province: "Gauteng", address: "222 End Street, Clubview, Lyttelton AH",
+  description: "Sample listing based on the public Whispering Tree Tops location. Capacity and pricing need owner confirmation.",
   capacity: 120, price_from: 12_000, image_url: "https://images.unsplash.com/photo-1519225421980-715cb0215aed",
   categories: ["Weddings", "Celebrations", "Outdoor"], amenities: ["River setting", "Fairy lights", "Catering", "Wheelchair access"],
   booking_enabled: true, ticketing_enabled: true, opening_time: "08:00", closing_time: "22:00", slot_minutes: 240,
   setup_buffer_minutes: 120, cleanup_buffer_minutes: 90, blocked_dates: [], blocked_periods: [], verification_status: "verified")
 
 velmore = demo_venue(venue_owner,
-  name: "Mock: Velmoré Hotel & Spa", city: "Erasmia", province: "Gauteng", address: "96 Main Road, Mooiplaats 355-Jr",
-  description: "Mock owner-onboarding listing based on Velmoré's public estate and conference information. Sample pricing is for product testing only.",
+  name: "Velmoré Hotel & Spa", city: "Erasmia", province: "Gauteng", address: "96 Main Road, Mooiplaats 355-Jr",
+  description: "Sample listing based on Velmoré's public estate and conference information. Pricing and availability need owner confirmation.",
   capacity: 1_300, price_from: 35_000, image_url: "https://images.unsplash.com/photo-1566073771259-6a8506099945",
   categories: ["Conferences", "Weddings", "Accommodation"], amenities: ["Accommodation", "Halal catering", "Gardens", "Breakaway rooms", "Spa"],
   booking_enabled: true, ticketing_enabled: true, opening_time: "07:00", closing_time: "23:00", slot_minutes: 240,

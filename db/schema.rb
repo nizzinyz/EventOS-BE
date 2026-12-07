@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_27_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -103,10 +103,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_27_000002) do
     t.index ["status"], name: "index_events_on_status"
     t.index ["venue_booking_id"], name: "index_events_on_venue_booking_id"
     t.index ["venue_id"], name: "index_events_on_venue_id"
-    t.check_constraint "access_type::text = ANY (ARRAY['ticketed'::character varying::text, 'invitation'::character varying::text, 'guest_list'::character varying::text])", name: "events_access_type"
-    t.check_constraint "age_rating::text = ANY (ARRAY['all_ages'::character varying::text, '13_plus'::character varying::text, '16_plus'::character varying::text, '18_plus'::character varying::text, '21_plus'::character varying::text])", name: "events_age_rating"
+    t.check_constraint "access_type::text = ANY (ARRAY['ticketed'::character varying, 'invitation'::character varying, 'guest_list'::character varying]::text[])", name: "events_access_type"
+    t.check_constraint "age_rating::text = ANY (ARRAY['all_ages'::character varying, '13_plus'::character varying, '16_plus'::character varying, '18_plus'::character varying, '21_plus'::character varying]::text[])", name: "events_age_rating"
     t.check_constraint "latitude IS NULL AND longitude IS NULL OR latitude IS NOT NULL AND longitude IS NOT NULL AND latitude >= '-90'::integer::numeric AND latitude <= 90::numeric AND longitude >= '-180'::integer::numeric AND longitude <= 180::numeric", name: "events_valid_coordinates"
-    t.check_constraint "visibility::text = ANY (ARRAY['public'::character varying::text, 'private'::character varying::text, 'unlisted'::character varying::text])", name: "events_visibility"
+    t.check_constraint "visibility::text = ANY (ARRAY['public'::character varying, 'private'::character varying, 'unlisted'::character varying]::text[])", name: "events_visibility"
   end
 
   add_check_constraint "events", "capacity > 0 AND price_from >= 0::numeric", name: "events_positive_limits", validate: false
@@ -202,7 +202,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_27_000002) do
     t.index ["public_id"], name: "index_users_on_public_id", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
-    t.check_constraint "platform_role::text = ANY (ARRAY['user'::character varying::text, 'admin'::character varying::text])", name: "users_platform_role"
+    t.check_constraint "platform_role::text = ANY (ARRAY['user'::character varying, 'admin'::character varying]::text[])", name: "users_platform_role"
   end
 
   create_table "venue_bookings", force: :cascade do |t|
@@ -244,7 +244,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_27_000002) do
     t.index ["reviewed_by_id"], name: "index_venue_verification_submissions_on_reviewed_by_id"
     t.index ["submitted_by_id"], name: "index_venue_verification_submissions_on_submitted_by_id"
     t.index ["venue_id"], name: "index_venue_verification_submissions_on_venue_id"
-    t.check_constraint "status::text = ANY (ARRAY['submitted'::character varying::text, 'approved'::character varying::text, 'rejected'::character varying::text])", name: "verification_submission_status"
+    t.check_constraint "status::text = ANY (ARRAY['submitted'::character varying, 'approved'::character varying, 'rejected'::character varying]::text[])", name: "verification_submission_status"
   end
 
   create_table "venues", force: :cascade do |t|
@@ -279,13 +279,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_27_000002) do
     t.boolean "ticketing_enabled", default: false, null: false
     t.datetime "updated_at", null: false
     t.string "verification_status", default: "draft", null: false
+    t.string "viewing_email"
+    t.string "viewing_note"
+    t.string "viewing_phone"
+    t.string "viewing_whatsapp"
     t.index ["available"], name: "index_venues_on_available"
     t.index ["city"], name: "index_venues_on_city"
     t.index ["featured"], name: "index_venues_on_featured"
     t.index ["owner_id"], name: "index_venues_on_owner_id"
     t.check_constraint "latitude IS NULL AND longitude IS NULL OR latitude IS NOT NULL AND longitude IS NOT NULL AND latitude >= '-90'::integer::numeric AND latitude <= 90::numeric AND longitude >= '-180'::integer::numeric AND longitude <= 180::numeric", name: "venues_valid_coordinates"
     t.check_constraint "setup_buffer_minutes >= 0 AND cleanup_buffer_minutes >= 0", name: "venues_nonnegative_buffers"
-    t.check_constraint "verification_status::text = ANY (ARRAY['draft'::character varying::text, 'pending_review'::character varying::text, 'verified'::character varying::text, 'rejected'::character varying::text, 'suspended'::character varying::text])", name: "venues_verification_status"
+    t.check_constraint "verification_status::text = ANY (ARRAY['draft'::character varying, 'pending_review'::character varying, 'verified'::character varying, 'rejected'::character varying, 'suspended'::character varying]::text[])", name: "venues_verification_status"
   end
 
   add_check_constraint "venues", "capacity > 0 AND price_from >= 0::numeric", name: "venues_positive_limits", validate: false
