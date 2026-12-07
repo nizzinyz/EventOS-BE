@@ -18,6 +18,12 @@ class MarketplaceTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "auth0 session rejects invalid tokens rather than returning a routing error" do
+    post "/api/auth/auth0_session", headers: { "Authorization" => "Bearer invalid" }, as: :json
+    assert_response :unauthorized
+    assert_equal "Invalid Auth0 access token", response.parsed_body["error"]
+  end
+
   test "only the venue owner can update public viewing contact details" do
     @venue.update!(verification_status: "verified")
     details = { viewing_phone: "012 345 6789", viewing_whatsapp: "+27 82 123 4567", viewing_email: "viewings@example.com", viewing_note: "By appointment" }
