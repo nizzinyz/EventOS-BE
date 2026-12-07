@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_27_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -279,6 +279,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_27_000002) do
     t.boolean "ticketing_enabled", default: false, null: false
     t.datetime "updated_at", null: false
     t.string "verification_status", default: "draft", null: false
+    t.string "viewing_email"
+    t.string "viewing_note"
+    t.string "viewing_phone"
+    t.string "viewing_whatsapp"
     t.index ["available"], name: "index_venues_on_available"
     t.index ["city"], name: "index_venues_on_city"
     t.index ["featured"], name: "index_venues_on_featured"

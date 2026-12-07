@@ -18,6 +18,21 @@ class MarketplaceTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "only the venue owner can update public viewing contact details" do
+    @venue.update!(verification_status: "verified")
+    details = { viewing_phone: "012 345 6789", viewing_whatsapp: "+27 82 123 4567", viewing_email: "viewings@example.com", viewing_note: "By appointment" }
+    patch "/api/venues/#{@venue.id}", params: { venue: details }, headers: headers_for(@owner), as: :json
+    assert_response :success
+    assert_equal details[:viewing_whatsapp], response.parsed_body["viewingWhatsapp"]
+    get "/api/venues/#{@venue.id}", headers: headers_for(@attendee), as: :json
+    assert_equal details[:viewing_note], response.parsed_body["viewingNote"]
+    patch "/api/venues/#{@venue.id}", params: { venue: { viewing_email: "other@example.com" } }, headers: headers_for(@attendee), as: :json
+    assert_response :not_found
+    assert_equal details[:viewing_email], @venue.reload.viewing_email
+    patch "/api/venues/#{@venue.id}", params: { venue: { viewing_whatsapp: "-------" } }, headers: headers_for(@owner), as: :json
+    assert_response :unprocessable_entity
+  end
+
   test "drafts and mutations are restricted to the organizer" do
     @event.update!(status: "draft")
     get "/api/events/#{@event.id}", headers: headers_for(@attendee), as: :json
