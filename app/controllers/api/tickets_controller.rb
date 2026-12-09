@@ -8,6 +8,9 @@ module Api
       key = params.require(:request_key).to_s
       return render json: { error: "Invalid request key" }, status: :unprocessable_entity unless key.match?(/\A[0-9a-f-]{36}\z/i)
       event = Event.find(params.require(:event_id))
+      if event.demo_checkout_available? && !LocalPreview.enabled?
+        return render json: { error: "Use demo checkout for this sample event" }, status: :unprocessable_entity
+      end
       event.with_lock do
         existing = Ticket.find_by(user: current_user, request_key: key)
         if existing

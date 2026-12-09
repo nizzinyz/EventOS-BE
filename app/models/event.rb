@@ -23,10 +23,15 @@ class Event < ApplicationRecord
   def api_attributes
     attributes.except("organizer_id").transform_keys { |key| key.camelize(:lower) }.merge(
       "organizerId" => organizer&.public_id, "organizerName" => organizer&.full_name || self[:organizer_name] || "Organizer",
+      "demoCheckoutEnabled" => demo_checkout_available?,
       "latitude" => venue ? venue.latitude : latitude, "longitude" => venue ? venue.longitude : longitude,
       "attendeeCount" => tickets.size, "likeCount" => event_reactions.count(&:liked), "saveCount" => event_reactions.count(&:saved),
       "posterConfig" => poster_config.deep_transform_keys { |key| key.camelize(:lower) }
     )
+  end
+
+  def demo_checkout_available?
+    demo_checkout_enabled? && title.start_with?("Demo: ")
   end
 
   def can_manage?(user)

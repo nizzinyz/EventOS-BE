@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -72,6 +72,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_000001) do
     t.string "city", null: false
     t.datetime "created_at", null: false
     t.string "currency", default: "ZAR", null: false
+    t.boolean "demo_checkout_enabled", default: false, null: false
     t.text "description"
     t.datetime "end_at"
     t.boolean "featured", default: false, null: false

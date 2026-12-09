@@ -3,8 +3,8 @@ require "test_helper"
 class CheckoutTest < ActionDispatch::IntegrationTest
   setup do
     Rails.configuration.x.local_preview = true
-    @owner = User.create!(email: "host-#{SecureRandom.hex(5)}@example.com", first_name: "Host", last_name: "Member", password: "Testing123!", confirmed_at: Time.current)
-    @buyer = User.create!(email: "buyer-#{SecureRandom.hex(5)}@example.com", first_name: "Buyer", last_name: "Member", password: "Testing123!", confirmed_at: Time.current)
+    @owner = User.create!(email: "host-#{SecureRandom.hex(5)}@example.com", first_name: "Host", last_name: "Member", password: "Testing12345!", confirmed_at: Time.current)
+    @buyer = User.create!(email: "buyer-#{SecureRandom.hex(5)}@example.com", first_name: "Buyer", last_name: "Member", password: "Testing12345!", confirmed_at: Time.current)
     @venue = Venue.create!(owner: @owner, name: "Test Hall", city: "Cape Town", province: "Western Cape", address: "1 Main Road", capacity: 10, latitude: -33.9249, longitude: 18.4241)
     @event = Event.create!(organizer: @owner, venue: @venue, title: "Paid meetup", category: "Music", start_at: 2.days.from_now, capacity: 3, status: "published", price_from: 125.50)
   end
@@ -80,6 +80,28 @@ class CheckoutTest < ActionDispatch::IntegrationTest
     checkout(order_input(payment_mode: "free", expected_unit_amount_cents: 0))
     assert_response :created
     assert_equal "free", response.parsed_body["paymentMode"]
+  end
+
+  test "sample events issue clearly marked mock tickets outside local preview only" do
+    Rails.configuration.x.local_preview = false
+    @event.update!(title: "Demo: Paid meetup", demo_checkout_enabled: true)
+    input = order_input(quantity: 1)
+    checkout(input)
+    assert_response :created
+    assert_equal "mock", response.parsed_body["paymentMode"]
+    code = response.parsed_body["tickets"].first["code"]
+    checkout(input)
+    assert_response :success
+    assert_equal 1, @event.tickets.count
+    get "/api/tickets", headers: headers_for(@buyer), as: :json
+    assert_equal "mock", response.parsed_body.first["paymentMode"]
+    post "/api/events/#{@event.id}/check_ins", params: { code: code }, headers: headers_for(@owner), as: :json
+    assert_response :forbidden
+    checkout(order_input(payment_mode: "free"))
+    assert_response :unprocessable_entity
+    @event.update!(demo_checkout_enabled: false)
+    checkout(order_input)
+    assert_response :forbidden
   end
 
   test "order history is private and check-in is owner-only and single use" do

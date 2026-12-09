@@ -13,10 +13,13 @@ module Api
       unless key.match?(/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i) && quantity && (1..10).cover?(quantity) && %w[free mock].include?(mode) && %w[completed declined cancelled].include?(outcome)
         return render json: { error: "Invalid checkout details" }, status: :unprocessable_entity
       end
-      if mode == "mock" && !LocalPreview.enabled?
+      event = Event.find(input.require(:event_id))
+      if mode == "mock" && !LocalPreview.enabled? && !event.demo_checkout_available?
         return render json: { error: "Mock checkout is disabled" }, status: :forbidden
       end
-      event = Event.find(input.require(:event_id))
+      if event.demo_checkout_available? && !LocalPreview.enabled? && mode != "mock"
+        return render json: { error: "This sample event only issues demo tickets" }, status: :unprocessable_entity
+      end
       event.with_lock do
         existing = Order.find_by(user: current_user, request_key: key)
         if existing
