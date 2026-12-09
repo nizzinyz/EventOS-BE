@@ -18,6 +18,20 @@ class MarketplaceTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "curated public venues are visible without claiming owner verification" do
+    get "/api/venues/#{@venue.id}", headers: headers_for(@attendee), as: :json
+    assert_response :not_found
+    @venue.update!(public_listing: true)
+    get "/api/venues", headers: headers_for(@attendee), as: :json
+    assert_includes response.parsed_body.map { |venue| venue["id"] }, @venue.id
+    get "/api/venues/#{@venue.id}", headers: headers_for(@attendee), as: :json
+    assert_response :success
+    assert_equal "draft", response.parsed_body["verificationStatus"]
+    @venue.update!(verification_status: "suspended")
+    get "/api/venues/#{@venue.id}", headers: headers_for(@attendee), as: :json
+    assert_response :not_found
+  end
+
   test "auth0 session rejects invalid tokens rather than returning a routing error" do
     post "/api/auth/auth0_session", headers: { "Authorization" => "Bearer invalid" }, as: :json
     assert_response :unauthorized

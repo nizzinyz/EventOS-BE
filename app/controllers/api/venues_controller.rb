@@ -1,14 +1,15 @@
 module Api
   class VenuesController < ApplicationController
     def index
-      venues = Venue.where(verification_status: "verified").or(Venue.where(owner: current_user))
+      venues = Venue.where(verification_status: "verified").or(Venue.where(public_listing: true, verification_status: "draft")).or(Venue.where(owner: current_user))
       venues = Venue.all if current_user.admin?
       render json: venues.includes(:owner).order(created_at: :desc).map(&:api_attributes)
     end
 
     def show
       venue = Venue.find(params[:id])
-      raise ActiveRecord::RecordNotFound, "Venue not found" unless venue.verification_status == "verified" || venue.owner == current_user || current_user.admin?
+      publicly_listed = venue.verification_status == "verified" || (venue.public_listing && venue.verification_status == "draft")
+      raise ActiveRecord::RecordNotFound, "Venue not found" unless publicly_listed || venue.owner == current_user || current_user.admin?
       render json: venue.api_attributes
     end
 
